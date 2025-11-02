@@ -1,0 +1,15 @@
+# Terraform state files
+*.tfstate
+*.tfstate.backup
+
+# Terraform plan files
+*.plan
+
+# Terraform provider lock file
+.terraform.lock.hcl
+
+# Terraform working directory
+.terraform/
+
+# Terraform variable definitions file
+terraform.tfvars
