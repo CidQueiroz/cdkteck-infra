@@ -1,0 +1,35 @@
+2025-11-06T20:06:25.260-0300 [INFO]  Terraform version: 1.13.4
+2025-11-06T20:06:25.261-0300 [DEBUG] using github.com/hashicorp/go-tfe v1.74.1
+2025-11-06T20:06:25.261-0300 [DEBUG] using github.com/hashicorp/hcl/v2 v2.24.0
+2025-11-06T20:06:25.262-0300 [DEBUG] using github.com/hashicorp/terraform-svchost v0.1.1
+2025-11-06T20:06:25.262-0300 [DEBUG] using github.com/zclconf/go-cty v1.16.3
+2025-11-06T20:06:25.262-0300 [INFO]  Go runtime version: go1.24.5
+2025-11-06T20:06:25.263-0300 [INFO]  CLI args: []string{"terraform", "plan", "-var", "db_admin_password=FakeAdminPassword123!"}
+2025-11-06T20:06:25.263-0300 [DEBUG] Attempting to open CLI config file: /home/cidquei/.terraformrc
+2025-11-06T20:06:25.263-0300 [DEBUG] File doesn't exist, but doesn't need to. Ignoring.
+2025-11-06T20:06:25.264-0300 [DEBUG] ignoring non-existing provider search directory terraform.d/plugins
+2025-11-06T20:06:25.265-0300 [DEBUG] ignoring non-existing provider search directory /home/cidquei/.terraform.d/plugins
+2025-11-06T20:06:25.265-0300 [DEBUG] ignoring non-existing provider search directory /home/cidquei/.local/share/terraform/plugins
+2025-11-06T20:06:25.265-0300 [DEBUG] ignoring non-existing provider search directory /usr/local/share/terraform/plugins
+2025-11-06T20:06:25.265-0300 [DEBUG] ignoring non-existing provider search directory /usr/share/terraform/plugins
+2025-11-06T20:06:25.266-0300 [DEBUG] ignoring non-existing provider search directory /var/lib/snapd/desktop/terraform/plugins
+2025-11-06T20:06:25.268-0300 [INFO]  CLI command args: []string{"plan", "-var", "db_admin_password=FakeAdminPassword123!"}
+2025-11-06T20:06:40.090-0300 [DEBUG] checking for provisioner in "."
+2025-11-06T20:06:40.159-0300 [DEBUG] checking for provisioner in "/usr/bin"
+2025-11-06T20:06:40.301-0300 [INFO]  backend/local: starting Plan operation
+2025-11-06T20:06:40.655-0300 [DEBUG] created provider logger: level=debug
+2025-11-06T20:06:40.658-0300 [INFO]  provider: configuring client automatic mTLS
+2025-11-06T20:06:40.734-0300 [DEBUG] provider: starting plugin: path=.terraform/providers/registry.terraform.io/oracle/oci/5.46.0/linux_amd64/terraform-provider-oci_v5.46.0 args=[".terraform/providers/registry.terraform.io/oracle/oci/5.46.0/linux_amd64/terraform-provider-oci_v5.46.0"]
+2025-11-06T20:06:40.781-0300 [DEBUG] provider: plugin started: path=.terraform/providers/registry.terraform.io/oracle/oci/5.46.0/linux_amd64/terraform-provider-oci_v5.46.0 pid=44653
+2025-11-06T20:06:40.782-0300 [DEBUG] provider: waiting for RPC address: plugin=.terraform/providers/registry.terraform.io/oracle/oci/5.46.0/linux_amd64/terraform-provider-oci_v5.46.0
+[31m╷[0m[0m
+[31m│[0m [0m[1m[31mError: [0m[0m[1mFailed to load plugin schemas[0m
+[31m│[0m [0m
+[31m│[0m [0m[0mError while loading schemas for plugin components: Failed to obtain
+[31m│[0m [0mprovider schema: Could not load the schema for provider
+[31m│[0m [0mregistry.terraform.io/oracle/oci: failed to instantiate provider
+[31m│[0m [0m"registry.terraform.io/oracle/oci" to obtain schema: timeout while waiting
+[31m│[0m [0mfor plugin to start..
+[31m╵[0m[0m
+2025-11-06T20:07:43.720-0300 [WARN]  provider: plugin failed to exit gracefully
+2025-11-06T20:07:43.747-0300 [ERROR] provider: plugin process exited: plugin=.terraform/providers/registry.terraform.io/oracle/oci/5.46.0/linux_amd64/terraform-provider-oci_v5.46.0 id=44653 error="signal: killed"
