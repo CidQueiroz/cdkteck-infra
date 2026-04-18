@@ -1,0 +1,59 @@
+resource "oci_core_instance" "mlops_jupyter_vm" {
+  compartment_id      = var.compartment_ocid
+  availability_domain = data.oci_identity_availability_domains.ads.availability_domains[0].name
+  shape               = "VM.Standard.A1.Flex"
+
+  shape_config {
+    ocpus         = 1
+    memory_in_gbs = 6
+  }
+
+  display_name = "CacaPreco_MLOps_Jupyter_VM"
+
+  create_vnic_details {
+    subnet_id        = oci_core_subnet.public_subnet.id
+    assign_public_ip = true
+    hostname_label   = "mlopsjupyter"
+  }
+
+  source_details {
+    source_type = "image"
+    source_id   = "ocid1.image.oc1.sa-saopaulo-1.aaaaaaaaz3qk6n5sxq2q2q2q2q2q2q2q2q2q2q2q2q2q2q2q2q2q2q" # Oracle Linux
+  }
+
+  metadata = {
+    ssh_authorized_keys = file("~/.ssh/id_ed25519.pub")
+    user_data = base64encode(<<-EOT
+      #!/bin/bash
+      # Instalar Python e Jupyter
+      dnf install -y python3-pip
+      pip3 install jupyterlab pandas numpy scikit-learn requests beautifulsoup4
+      
+      # Criar diretório para Jupyter
+      mkdir -p /home/opc/notebooks
+      cd /home/opc/notebooks
+      
+      # Iniciar Jupyter Lab em background
+      nohup jupyter lab --ip=0.0.0.0 --port=8888 --no-browser --allow-root --NotebookApp.token='' --NotebookApp.password='' > /var/log/jupyter.log 2>&1 &
+      
+      echo "Jupyter Lab instalado e rodando na porta 8888"
+      EOT
+    )
+  }
+
+  freeform_tags = {
+    Project     = "CacaPreco"
+    Environment = "Development"
+    Type        = "MLOps-Jupyter"
+  }
+}
+
+output "jupyter_vm_public_ip" {
+  description = "IP público da VM com Jupyter"
+  value       = oci_core_instance.mlops_jupyter_vm.public_ip
+}
+
+output "jupyter_url" {
+  description = "URL para acessar o Jupyter Lab"
+  value       = "http://${oci_core_instance.mlops_jupyter_vm.public_ip}:8888/lab"
+}

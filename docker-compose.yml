@@ -1,0 +1,40 @@
+services:
+  oracle-free:
+    image: gvenzl/oracle-free
+    ports:
+      - "1521:1521" # Porta para conexão SQL
+      - "5500:5500" # Porta para o EM Express (interface web de gerenciamento, opcional)
+    environment:
+      - ORACLE_PASSWORD=Potter***111 # !!! MUDE ESTA SENHA PARA ALGO SEGURO !!!
+      - APP_USER=cacapreco_dev                  # Nome de usuário para sua aplicação (ex: CACAPRECO_DEV)
+      - APP_USER_PASSWORD=Potter***111 # !!! MUDE ESTA SENHA PARA ALGO SEGURO !!!
+      - ORACLE_DATABASE=FREEPDB1         # Nome padrão do Pluggable Database (PDB)
+    volumes:
+      - oracle-data:/opt/oracle/oradata # Volume para persistir os dados do banco
+    healthcheck:
+      test: ["CMD-SHELL", "lsnrctl status | grep -q 'READY'"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: always
+
+  db:
+    image: mysql:8.0
+    container_name: cacapreco_mysql_db
+    environment:
+      MYSQL_DATABASE: cacapreco_django # Nome do banco de dados (do .env)
+      MYSQL_ROOT_PASSWORD: rootpassword # Senha root (do .env)
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin" ,"ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: always
+
+volumes:
+  oracle-data:
+  mysql-data:

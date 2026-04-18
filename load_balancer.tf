@@ -1,115 +1,94 @@
-/*
-# Arquivo: load_balancer.tf (Sintaxe Corrigida)
-
-# Recurso temporário para quebrar a dependência no apply. Será removido depois.
-resource "oci_load_balancer_backend_set" "cdkteck_backend_set" {
-  name             = "BS-CDKTECK"
-  load_balancer_id = oci_load_balancer_load_balancer.cdkteck_lb.id
-  policy           = "ROUND_ROBIN"
-  health_checker {
-    protocol = "HTTP"
-    port     = 80
-    url_path = "/"
-  }
-}
-
-# O recurso principal do Load Balancer
+# The main Load Balancer resource
 resource "oci_load_balancer_load_balancer" "cdkteck_lb" {
   compartment_id = var.compartment_ocid
   display_name   = "LB-CDKTECK-PRO"
-  shape          = "flexible"
-
-  shape_details {
-    minimum_bandwidth_in_mbps = 10
-    maximum_bandwidth_in_mbps = 100
-  }
+  shape          = "10Mbps"
 
   subnet_ids = [
     oci_core_subnet.public_subnet.id
   ]
 }
 
-# --- Backend Sets Específicos por Aplicação ---
+# --- Backend Sets for Production and Staging APIs ---
 
-resource "oci_load_balancer_backend_set" "bs_api" {
+# Backend Set for the Production API (vm-bke-api)
+resource "oci_load_balancer_backend_set" "bs_backend_api" {
   load_balancer_id = oci_load_balancer_load_balancer.cdkteck_lb.id
-  name             = "BS-API"
+  name             = "BS-BACKEND-API" # Renamed as requested
   policy           = "ROUND_ROBIN"
 
   health_checker {
     protocol = "HTTP"
     port     = 8000
-    url_path = "/health"
+    url_path = "/health" # Assumes a common health check endpoint
   }
 }
 
-resource "oci_load_balancer_backend" "backend_api" {
+resource "oci_load_balancer_backend" "backend_api_prod" {
   load_balancer_id = oci_load_balancer_load_balancer.cdkteck_lb.id
-  backendset_name  = oci_load_balancer_backend_set.bs_api.name
-  ip_address       = oci_core_instance.instances["vm-backend-api"].private_ip
+  backendset_name  = oci_load_balancer_backend_set.bs_backend_api.name
+  ip_address       = oci_core_instance.instances["vm-bke-api"].private_ip
   port             = 8000
 }
 
-resource "oci_load_balancer_backend_set" "bs_hub" {
+# Backend Set for the Staging API (vm-staging)
+resource "oci_load_balancer_backend_set" "bs_staging" {
   load_balancer_id = oci_load_balancer_load_balancer.cdkteck_lb.id
-  name             = "BS-HUB"
+  name             = "BS-STAGING"
   policy           = "ROUND_ROBIN"
 
   health_checker {
     protocol = "HTTP"
-    port     = 3000
-    url_path = "/"
+    port     = 8000
+    url_path = "/health" # Assumes a common health check endpoint
   }
 }
 
-resource "oci_load_balancer_backend" "backend_hub" {
+resource "oci_load_balancer_backend" "backend_api_staging" {
   load_balancer_id = oci_load_balancer_load_balancer.cdkteck_lb.id
-  backendset_name  = oci_load_balancer_backend_set.bs_hub.name
-  ip_address       = oci_core_instance.instances["vm-frontend-hub"].private_ip
-  port             = 3000
+  backendset_name  = oci_load_balancer_backend_set.bs_staging.name
+  ip_address       = oci_core_instance.instances["vm-staging"].private_ip
+  port             = 8000
 }
 
-resource "oci_load_balancer_backend_set" "bs_apps" {
-  load_balancer_id = oci_load_balancer_load_balancer.cdkteck_lb.id
-  name             = "BS-APPS"
-  policy           = "ROUND_ROBIN"
-
-  health_checker {
-    protocol = "HTTP"
-    port     = 3001
-    url_path = "/"
-  }
-}
-
-resource "oci_load_balancer_backend" "backend_apps" {
-  load_balancer_id = oci_load_balancer_load_balancer.cdkteck_lb.id
-  backendset_name  = oci_load_balancer_backend_set.bs_apps.name
-  ip_address       = oci_core_instance.instances["vm-frontend-apps"].private_ip
-  port             = 3001
-}
-
-# --- Lógica de Roteamento de Camada 7 (SINTAXE CORRIGIDA) ---
+# --- Layer 7 Routing Logic for All Projects ---
 
 resource "oci_load_balancer_path_route_set" "prs_main" {
   load_balancer_id = oci_load_balancer_load_balancer.cdkteck_lb.id
   name             = "PRS-Main"
 
-  # Regra para a API
+  # --- Production API Routes ---
   path_routes {
-    path             = "/api"
-    backend_set_name = oci_load_balancer_backend_set.bs_api.name
-    path_match_type {
-      match_type = "PREFIX_MATCH"
-    }
+    path             = "/cacapreco/api"
+    backend_set_name = oci_load_balancer_backend_set.bs_backend_api.name
+    path_match_type { match_type = "PREFIX_MATCH" }
+  }
+  path_routes {
+    path             = "/gestaorpd/api"
+    backend_set_name = oci_load_balancer_backend_set.bs_backend_api.name
+    path_match_type { match_type = "PREFIX_MATCH" }
+  }
+  path_routes {
+    path             = "/papodados/api"
+    backend_set_name = oci_load_balancer_backend_set.bs_backend_api.name
+    path_match_type { match_type = "PREFIX_MATCH" }
   }
 
-  # Regra para o GestaoRPD
+  # --- Staging API Routes ---
   path_routes {
-    path             = "/gestaorpd"
-    backend_set_name = oci_load_balancer_backend_set.bs_apps.name
-    path_match_type {
-      match_type = "PREFIX_MATCH"
-    }
+    path             = "/staging/cacapreco/api"
+    backend_set_name = oci_load_balancer_backend_set.bs_staging.name
+    path_match_type { match_type = "PREFIX_MATCH" }
+  }
+  path_routes {
+    path             = "/staging/gestaorpd/api"
+    backend_set_name = oci_load_balancer_backend_set.bs_staging.name
+    path_match_type { match_type = "PREFIX_MATCH" }
+  }
+  path_routes {
+    path             = "/staging/papodados/api"
+    backend_set_name = oci_load_balancer_backend_set.bs_staging.name
+    path_match_type { match_type = "PREFIX_MATCH" }
   }
 }
 
@@ -120,9 +99,11 @@ resource "oci_load_balancer_listener" "cdkteck_http_listener" {
   name                     = "HTTP-Listener"
   port                     = 80
   protocol                 = "HTTP"
-  
-  default_backend_set_name = oci_load_balancer_backend_set.bs_hub.name
-  
+  default_backend_set_name = oci_load_balancer_backend_set.bs_backend_api.name
   path_route_set_name      = oci_load_balancer_path_route_set.prs_main.name
 }
-*/
+
+output "load_balancer_public_ip" {
+  description = "The public IP address of the OCI Load Balancer."
+  value       = [for ip_detail in oci_load_balancer_load_balancer.cdkteck_lb.ip_address_details : ip_detail.ip_address if ip_detail.is_public][0]
+}

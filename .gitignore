@@ -13,3 +13,6 @@
 
 # Terraform variable definitions file
 terraform.tfvars
+
+
+*:Zone.Identifier

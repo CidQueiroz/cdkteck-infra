@@ -1,0 +1,42 @@
+resource "oci_datascience_project" "mlops_project" {
+  compartment_id = var.compartment_ocid
+  display_name   = "CacaPreco_MLOps_Project"
+  description    = "Projeto de MLOps para o Caça-Preço"
+
+  freeform_tags = {
+    Project     = "CacaPreco"
+    Environment = "Development"
+  }
+}
+
+resource "oci_datascience_notebook_session" "mlops_notebook_session" {
+  compartment_id = var.compartment_ocid
+  project_id     = oci_datascience_project.mlops_project.id
+  display_name   = "CacaPreco_MLOps_Notebook"
+
+  notebook_session_config_details {
+    shape                  = "VM.Standard.A1.Flex"
+    subnet_id              = oci_core_subnet.private_subnet.id  # ⭐ SUBNET PRIVADA
+    block_storage_size_in_gbs = 50
+
+    notebook_session_shape_config_details {
+      memory_in_gbs = 6
+      ocpus         = 1
+    }
+  }
+
+  freeform_tags = {
+    Project     = "CacaPreco"
+    Environment = "Development"
+  }
+}
+
+output "mlops_project_ocid" {
+  description = "OCID do projeto de MLOps do Caça-Preço"
+  value       = oci_datascience_project.mlops_project.id
+}
+
+output "mlops_notebook_session_ocid" {
+  description = "OCID da sessão de notebook de MLOps do Caça-Preço"
+  value       = oci_datascience_notebook_session.mlops_notebook_session.id
+}
