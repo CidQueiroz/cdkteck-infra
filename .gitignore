@@ -14,5 +14,10 @@
 # Terraform variable definitions file
 terraform.tfvars
 
+Wallet_CDKTECKDB/
 
 *:Zone.Identifier
+*.key
+*.pub
+*.pem
+*.backup
